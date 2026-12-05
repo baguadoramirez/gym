@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later · Copyright (C) 2026 baguadoramirez */
+/* Estilo cristal (experimental, Ajustes › Pantalla): fondo con manchas de
+   color difuminadas y, encima, tarjetas, barras y menús de cristal (desenfocan lo de detrás).
+   Solo con <html data-glass>; con "reducir transparencia" del sistema se queda el estilo clásico.
+   El desenfoque va en un ::before para no cambiar el comportamiento de lo que hay dentro (un
+   elemento con backdrop-filter haría de marco a los position: fixed de sus hijos). */
+
+@media not (prefers-reduced-transparency: reduce) {
+  /* ---------- Colores (oscuro por defecto; claro abajo) ---------- */
+  :root[data-glass] {
+    --blob-1: rgb(249 115 22 / .30); --blob-2: rgb(99 102 241 / .30); --blob-3: rgb(20 184 166 / .30); --blob-4: rgb(236 72 153 / .30);
+    --glass-card: rgb(11 11 12 / .66);
+    --glass-sheet: rgb(11 11 12 / .74);
+    --glass-tile: rgb(244 244 245 / .08);
+    --glass-vibrancy: ;
+    --glass-dark-shadow: .25;
+    --glass-shadow-strong: .5;
+  }
+  :root[data-glass][data-theme="light"] {
+    --blob-1: rgb(14 165 233 / .20); --blob-2: rgb(99 102 241 / .20); --blob-3: rgb(20 184 166 / .20); --blob-4: rgb(139 92 246 / .20);
+    --glass-card: rgb(255 255 255 / .78);
+    --glass-sheet: rgb(255 255 255 / .6);
+    --glass-tile: rgb(28 25 23 / .05);
+    --glass-vibrancy: saturate(1.5);
+    --glass-dark-shadow: .08;
+    --glass-shadow-strong: .16;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-glass][data-theme="system"] {
+      --blob-1: rgb(14 165 233 / .20); --blob-2: rgb(99 102 241 / .20); --blob-3: rgb(20 184 166 / .20); --blob-4: rgb(139 92 246 / .20);
+      --glass-card: rgb(255 255 255 / .78);
+      --glass-sheet: rgb(255 255 255 / .6);
+      --glass-tile: rgb(28 25 23 / .05);
+      --glass-vibrancy: saturate(1.5);
+      --glass-dark-shadow: .08;
+      --glass-shadow-strong: .16;
+    }
+  }
+  /* Sin desenfoque en el navegador: el tinte, casi opaco */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root[data-glass], :root[data-glass][data-theme] { --glass-card: color-mix(in srgb, var(--bg) 90%, transparent); --glass-sheet: color-mix(in srgb, var(--bg) 94%, transparent); }
+  }
+
+  /* ---------- Bordes de las tarjetas ---------- */
+  :root[data-glass] {
+    --glass-shadow: 0 8px 26px rgb(0 0 0 / var(--glass-shadow-strong));
+    --glass-ring: 0 0 0 0 transparent;
+    --glass-line: transparent;
+  }
+  :root[data-glass][data-edge="none"] { --glass-shadow: 0 6px 18px rgb(0 0 0 / var(--glass-dark-shadow)); }
+  :root[data-glass][data-edge="ambient"] {
+    --glass-shadow: 0 6px 18px rgb(0 0 0 / var(--glass-dark-shadow));
+    --glass-ring: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .22);
+  }
+  :root[data-glass][data-edge="soft"] {
+    --glass-shadow: 0 6px 18px rgb(0 0 0 / var(--glass-dark-shadow));
+    --glass-ring: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .16);
+  }
+  :root[data-glass][data-edge="default"] {
+    --glass-shadow: 0 6px 18px rgb(0 0 0 / var(--glass-dark-shadow));
+    --glass-ring: inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 1.5px 0 rgb(255 255 255 / .5);
+  }
+  :root[data-glass][data-edge="outline"] {
+    --glass-shadow: 0 6px 18px rgb(0 0 0 / var(--glass-dark-shadow));
+    --glass-line: var(--outline);
+  }
+
+  /* ---------- Fondo: manchas fijas, sin animación ---------- */
+  :root[data-glass] body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle min(75vw, 520px) at 95% 10%, var(--blob-1), transparent),
+      radial-gradient(circle min(80vw, 560px) at 5% 45%, var(--blob-2), transparent),
+      radial-gradient(circle min(70vw, 500px) at 85% 85%, var(--blob-3), transparent),
+      radial-gradient(circle min(55vw, 400px) at 20% 100%, var(--blob-4), transparent),
+      var(--bg);
+  }
+
+  /* ---------- Tarjetas ---------- */
+  :root[data-glass] .card {
+    position: relative; isolation: isolate; background: transparent;
+    border-color: var(--glass-line); box-shadow: var(--glass-shadow);
+  }
+  :root[data-glass] .card::before {
+    content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: var(--glass-card); box-shadow: var(--glass-ring);
+    -webkit-backdrop-filter: var(--glass-vibrancy) blur(10px); backdrop-filter: var(--glass-vibrancy) blur(10px);
+  }
+
+  /* Bloques y controles dentro de las tarjetas: relleno suave y translúcido */
+  :root[data-glass] .tile, :root[data-glass] .group-row.tile, :root[data-glass] .day.has, :root[data-glass] .key,
+  :root[data-glass] .bar, :root[data-glass] .icon-btn:active { background: var(--glass-tile); }
+  :root[data-glass] .chip:not(.active), :root[data-glass] .field { background: var(--glass-tile); }
+
+  /* ---------- Barra superior, barras de abajo y hojas laterales ---------- */
+  :root[data-glass] .topbar { background: transparent; }
+  :root[data-glass] .topbar::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--glass-sheet);
+    -webkit-backdrop-filter: var(--glass-vibrancy) blur(18px); backdrop-filter: var(--glass-vibrancy) blur(18px);
+  }
+  :root[data-glass] .pager, :root[data-glass] .keypad {
+    background: var(--glass-sheet); border-top-color: var(--glass-line);
+    -webkit-backdrop-filter: var(--glass-vibrancy) blur(18px); backdrop-filter: var(--glass-vibrancy) blur(18px);
+  }
+  :root[data-glass] .drawer {
+    background: var(--glass-sheet); box-shadow: 0 0 28px rgb(0 0 0 / .35), var(--glass-ring);
+    -webkit-backdrop-filter: var(--glass-vibrancy) blur(18px); backdrop-filter: var(--glass-vibrancy) blur(18px);
+  }
+  :root[data-glass] .quick-tab { background: var(--glass-sheet); }
+}
